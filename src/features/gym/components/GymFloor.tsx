@@ -113,7 +113,7 @@ export function GymFloor() {
   }
 
   return (
-    <mesh rotation-x={-Math.PI / 2}>
+    <mesh rotation-x={-Math.PI / 2} receiveShadow>
       <planeGeometry args={[20, 20]} />
 
       <meshStandardMaterial
