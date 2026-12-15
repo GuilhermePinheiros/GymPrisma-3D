@@ -1,7 +1,7 @@
 
-/* Criando a estrutura do chão */
+/* Piso de borracha da academia */
 
-import { useEffect, useState } from 'react' //importações
+import { useEffect, useState } from 'react'
 import {
   CanvasTexture,
   RepeatWrapping,
@@ -20,7 +20,7 @@ function createFloorTexture() {
     throw new Error('Não foi possível criar a textura do piso.')
   }
 
-  // Busca as cores definidas no CSS
+  // Cores definidas no CSS
   const styles = getComputedStyle(document.documentElement)
 
   const floorColor =
@@ -29,65 +29,56 @@ function createFloorTexture() {
   const seamColor =
     styles.getPropertyValue('--color-floor-seam').trim() || '#252a31'
 
-  const highlightColor =
-    styles.getPropertyValue('--color-floor-highlight').trim() || '#3a4048'
-
-  // Configurações das placas
-  const tileSize = 128
-  const tilesPerSide = canvas.width / tileSize
-
-  // Fundo do piso
+  // Base da borracha
   context.fillStyle = floorColor
-  context.fillRect(0, 0, canvas.width, canvas.height)
+  context.fillRect(0, 0, 512, 512)
 
-  // Desenha as placas
-  for (let row = 0; row < tilesPerSide; row++) {
-    for (let column = 0; column < tilesPerSide; column++) {
-      const x = column * tileSize
-      const y = row * tileSize
+  // Granulação irregular da borracha
+  for (let point = 0; point < 3500; point++) {
+    const x = Math.random() * 512
+    const y = Math.random() * 512
+    const size = Math.random() * 2 + 0.5
 
-      // Superfície da placa
-      context.fillStyle = floorColor
-      context.fillRect(x, y, tileSize, tileSize)
+    const light = Math.random() > 0.5
 
-      // Pequenos pontos para simular a textura da borracha
-      context.fillStyle = 'rgba(255, 255, 255, 0.035)'
+    context.fillStyle = light
+      ? 'rgba(255, 255, 255, 0.055)'
+      : 'rgba(0, 0, 0, 0.09)'
 
-      for (let point = 0; point < 18; point++) {
-        const pointX = x + ((point * 37 + row * 13) % tileSize)
-        const pointY = y + ((point * 53 + column * 17) % tileSize)
-
-        context.fillRect(pointX, pointY, 2, 2)
-      }
-
-      // Divisão entre as placas
-      context.strokeStyle = seamColor
-      context.lineWidth = 4
-      context.strokeRect(
-        x + 2,
-        y + 2,
-        tileSize - 4,
-        tileSize - 4,
-      )
-
-      // Contorno interno discreto
-      context.strokeStyle = highlightColor
-      context.lineWidth = 1
-      context.strokeRect(
-        x + 5,
-        y + 5,
-        tileSize - 10,
-        tileSize - 10,
-      )
-    }
+    context.fillRect(x, y, size, size)
   }
 
-  // Converte o desenho em textura 3D
+  // Pequenas partículas de borracha
+  for (let point = 0; point < 180; point++) {
+    const x = Math.random() * 512
+    const y = Math.random() * 512
+    const size = Math.random() * 3 + 1
+
+    context.fillStyle = 'rgba(0, 0, 0, 0.12)'
+    context.beginPath()
+    context.arc(x, y, size, 0, Math.PI * 2)
+    context.fill()
+  }
+
+  // Emendas discretas entre placas
+  context.strokeStyle = seamColor
+  context.globalAlpha = 0.35
+  context.lineWidth = 2
+  context.strokeRect(1, 1, 510, 510)
+
+  // Leve destaque nas bordas
+  context.strokeStyle = 'rgba(255, 255, 255, 0.035)'
+  context.lineWidth = 1
+  context.strokeRect(3, 3, 506, 506)
+
+  context.globalAlpha = 1
+
+  // Conversão para textura 3D
   const texture = new CanvasTexture(canvas)
 
   texture.wrapS = RepeatWrapping
   texture.wrapT = RepeatWrapping
-  texture.repeat.set(10, 10)
+  texture.repeat.set(40, 40)
   texture.colorSpace = SRGBColorSpace
 
   return texture
@@ -97,7 +88,6 @@ export function GymFloor() {
   const [floorTexture, setFloorTexture] =
     useState<CanvasTexture | null>(null)
 
-  // Cria e libera a textura no ciclo de vida do componente
   useEffect(() => {
     const texture = createFloorTexture()
 
@@ -113,16 +103,14 @@ export function GymFloor() {
   }
 
   return (
-    <mesh rotation-x={-Math.PI / 2} receiveShadow>
-      <planeGeometry args={[20, 20]} />
+    <mesh rotation-x={-Math.PI / 2}>
+      <planeGeometry args={[40, 40]} />
 
       <meshStandardMaterial
         map={floorTexture}
-        roughness={0.9}
+        roughness={0.95}
         metalness={0}
       />
     </mesh>
   )
 }
-
-
