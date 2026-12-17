@@ -2,6 +2,7 @@
 /* Piso de borracha da academia */
 
 import { useEffect, useState } from 'react'
+import type { ThreeEvent } from '@react-three/fiber'
 import {
   CanvasTexture,
   RepeatWrapping,
@@ -84,7 +85,11 @@ function createFloorTexture() {
   return texture
 }
 
-export function GymFloor() {
+interface GymFloorProps {
+  onClick?: (event: ThreeEvent<MouseEvent>) => void
+}
+
+export function GymFloor({ onClick }: GymFloorProps) {
   const [floorTexture, setFloorTexture] =
     useState<CanvasTexture | null>(null)
 
@@ -103,7 +108,7 @@ export function GymFloor() {
   }
 
   return (
-    <mesh rotation-x={-Math.PI / 2}>
+    <mesh onClick={onClick} rotation-x={-Math.PI / 2}>
       <planeGeometry args={[40, 40]} />
 
       <meshStandardMaterial

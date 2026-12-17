@@ -1,18 +1,30 @@
 
+import { useMemo } from 'react'
 import { useGLTF } from '@react-three/drei'
+import type {
+  EquipmentDefinition,
+  EquipmentInstance,
+} from '../types/equipment'
+import { equipmentCatalog } from '../data/equipment/equipmentCatalog'
 
-const modelPath = `${import.meta.env.BASE_URL}models/equipment/supino-reto.glb`
+interface GymBenchProps {
+  equipment: EquipmentDefinition
+  instance: EquipmentInstance
+}
 
-export function GymBench() {
-  const { scene } = useGLTF(modelPath)
+export function GymBench({ equipment, instance }: GymBenchProps) {
+  const { scene } = useGLTF(equipment.modelPath)
+  // O Drei mantém o GLB em cache; clonamos a hierarquia para permitir várias instâncias do mesmo equipamento.
+  const equipmentScene = useMemo(() => scene.clone(true), [scene])
 
   return (
     <primitive
-      object={scene}
-      scale={1}
-      position={[0, 0, 0]}
+      object={equipmentScene}
+      position={instance.position}
+      rotation={instance.rotation}
+      scale={instance.scale}
     />
   )
 }
 
-useGLTF.preload(modelPath)
+useGLTF.preload(equipmentCatalog['supino-reto-olimpico'].modelPath)
